@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% macro reais(c) %}R$ {{ "%.2f"|format(c / 100) }}{% endmacro %}
+{% block conteudo %}
+<p class="resumo">{{ resumo.qtd }} pedidos fechados, {{ reais(resumo.vendido) }} vendidos e <strong>{{ reais(resumo.receber) }} a receber</strong>.</p>
+<details><summary>Novo pedido</summary>
+<form method="post" action="{{ url_for('novo') }}" class="grade">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label>Cliente <input name="cliente" required></label>
+  <label>Contato <input name="contato"></label>
+  <label>Produto <input name="produto" required></label>
+  <label>Quantidade <input name="qtd" type="number" min="1" required></label>
+  <label>Valor unitário <input name="unitario" type="number" min="0.01" step="0.01" required></label>
+  <label>Entrada <input name="entrada" type="number" min="0" step="0.01"></label>
+  <label>Pagamento <select name="pagamento">{% for p in PAGAMENTOS %}<option>{{ p }}</option>{% endfor %}</select></label>
+  <label>Entrega <input name="entrega" type="date" required></label>
+  <button>Salvar pedido</button>
+</form></details>
+<nav><a href="{{ url_for('painel') }}">todos</a>{% for s in STATUS %}<a href="{{ url_for('painel', status=s) }}">{{ s }}</a>{% endfor %}<a href="{{ url_for('exportar') }}">baixar CSV</a></nav>
+{% for p in pedidos %}
+<article class="{{ 'atrasado' if p.entrega < hoje and p.status not in ['entregue', 'cancelado'] }}">
+  <div><b>{{ p.cliente }}</b><br>{{ p.qtd }} × {{ p.produto }}</div>
+  <div>Entrega {{ p.entrega }}<br>{{ reais(p.total) }}, falta {{ reais(p.restante) }}</div>
+  <form method="post" action="{{ url_for('mudar_status', pid=p.id) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <select name="status" aria-label="Status">{% for s in STATUS %}<option {{ 'selected' if s == p.status }}>{{ s }}</option>{% endfor %}</select>
+    <button>Atualizar</button>
+  </form>
+</article>
+{% else %}<p>Nenhum pedido aqui. Abra “Novo pedido” para cadastrar.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoceGestão</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<body>
+<header><h1>DoceGestão</h1>
+{% if session.usuario %}<form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Sair</button></form>{% endif %}
+</header>
+<main>
+{% for m in get_flashed_messages() %}<p role="alert">{{ m }}</p>{% endfor %}
+{% block conteudo %}{% endblock %}
+</main>

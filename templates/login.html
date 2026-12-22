@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<form method="post" class="grade">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label>Usuário <input name="nome" required></label>
+  <label>Senha <input name="senha" type="password" required></label>
+  <button>Entrar</button>
+</form>
+{% endblock %}
